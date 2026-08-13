@@ -15,6 +15,20 @@
 # limitations under the License.
 #
 
-BOARD_SEPOLICY_DIRS += \
-	hardware/google/pixel-sepolicy/flipendo \
-	hardware/google/pixel-sepolicy/turbo_adapter
+# Flipendo is installed to system_ext and is a core domain.  Adding it through
+# BOARD_SEPOLICY_DIRS classifies its seapp_contexts as vendor policy on current
+# Android releases, where assigning coredomain is forbidden.
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
+	hardware/google/pixel-sepolicy/flipendo
+
+# TurboAdapter is installed to product.  Keep its public/private policy in the
+# matching product policy and expose only the HAL-facing rules to vendor.
+PRODUCT_PUBLIC_SEPOLICY_DIRS += \
+	hardware/google/pixel-sepolicy/turbo_adapter/public
+
+PRODUCT_PRIVATE_SEPOLICY_DIRS += \
+	hardware/google/pixel-sepolicy/turbo_adapter/private
+
+# turbo_adapter/vendor is specific to Pixel devices that publish the Google
+# Battery HAL.  Other devices still use the product-side Power and PowerStats
+# clients above without importing an unavailable hal_googlebattery_service.
